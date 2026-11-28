@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Archive, ChevronLeft, ChevronRight, History, RotateCcw, Trash2, X } from "lucide-react";
+import { Archive, ChevronLeft, ChevronRight, History, RotateCcw, Trash2, TriangleAlert, X } from "lucide-react";
 import { toast } from "sonner";
 import {
   Dialog,
@@ -48,6 +48,8 @@ const TrashDialog: React.FC<TrashDialogProps> = ({ open, onClose, onRestored }) 
   const [tab, setTab] = useState<Tab>("trash");
   const [page, setPage] = useState(1);
   const [isLoading, setIsLoading] = useState(false);
+  // 현재 탭 조회 실패 메시지. 실패를 "휴지통이 비어 있습니다"처럼 보이게 하지 않으려고 화면에 남긴다.
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   const [items, setItems] = useState<DeletedItem[]>([]);
   const [total, setTotal] = useState(0);
@@ -109,6 +111,7 @@ const TrashDialog: React.FC<TrashDialogProps> = ({ open, onClose, onRestored }) 
           setPage(validPage);
           return;
         }
+        setLoadError(null);
         if (tab === "trash") {
           setItems(data.items as DeletedItem[]);
           setTotal(data.total);
@@ -118,7 +121,7 @@ const TrashDialog: React.FC<TrashDialogProps> = ({ open, onClose, onRestored }) 
         }
       })
       .catch((err) => {
-        if (!cancelled) toast.error(getErrorMessage(err, "휴지통을 불러오지 못했습니다."));
+        if (!cancelled) setLoadError(getErrorMessage(err, "휴지통을 불러오지 못했습니다."));
       })
       .finally(() => !cancelled && setIsLoading(false));
     return () => {
@@ -163,7 +166,9 @@ const TrashDialog: React.FC<TrashDialogProps> = ({ open, onClose, onRestored }) 
   };
 
   const showSkeleton = isLoading && (tab === "trash" ? items.length === 0 : purged.length === 0);
-  const isEmpty = !isLoading && (tab === "trash" ? items.length === 0 : purged.length === 0);
+  // 실패했을 때는 이전에 받아 둔 목록도 숨긴다 (지금 상태가 아닐 수 있음)
+  const hasError = !isLoading && loadError !== null;
+  const isEmpty = !isLoading && !hasError && (tab === "trash" ? items.length === 0 : purged.length === 0);
 
   return (
     <>
@@ -232,8 +237,18 @@ const TrashDialog: React.FC<TrashDialogProps> = ({ open, onClose, onRestored }) 
               </p>
             )}
 
+            {hasError && (
+              <div className="flex flex-col items-center justify-center py-12 text-center">
+                <TriangleAlert size={20} className="text-red-500 dark:text-red-400 mb-3" />
+                <p className="text-sm text-muted-foreground">{loadError}</p>
+                <Button variant="outline" size="sm" onClick={() => setReloadKey((k) => k + 1)} className="mt-4">
+                  다시 시도
+                </Button>
+              </div>
+            )}
+
             {/* 휴지통 탭 */}
-            {tab === "trash" && items.length > 0 && (
+            {tab === "trash" && items.length > 0 && !hasError && (
               <ul className={cn("divide-y divide-border transition-opacity", isLoading && "opacity-50")}>
                 {items.map((item) => (
                   <li key={item.no} className="flex items-center gap-2 sm:gap-3 py-2.5">
@@ -291,7 +306,7 @@ const TrashDialog: React.FC<TrashDialogProps> = ({ open, onClose, onRestored }) 
             )}
 
             {/* 완전삭제 기록 탭 */}
-            {tab === "purged" && purged.length > 0 && (
+            {tab === "purged" && purged.length > 0 && !hasError && (
               <ul className={cn("divide-y divide-border transition-opacity", isLoading && "opacity-50")}>
                 {purged.map((p) => (
                   <li key={p.id} className="flex items-center gap-3 py-2.5">

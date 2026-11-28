@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Check, Copy, History, Pencil, Plus, SearchX, StickyNote, Trash2 } from "lucide-react";
+import { Check, Copy, History, Pencil, Plus, SearchX, StickyNote, Trash2, TriangleAlert } from "lucide-react";
 import {
   Table,
   TableBody,
@@ -95,6 +95,9 @@ interface ItemListDisplayProps {
   onOpenRegister: () => void;
   onShowHistory: (item: Item) => void;
   onEdit: (item: Item) => void;
+  // 목록 조회 실패 메시지 (null이면 정상). 실패를 "등록된 라이선스가 없습니다"처럼 보이게 하지 않으려고 따로 받는다.
+  loadError: string | null;
+  onRetry: () => void;
 }
 
 const ItemListDisplay: React.FC<ItemListDisplayProps> = ({
@@ -106,6 +109,8 @@ const ItemListDisplay: React.FC<ItemListDisplayProps> = ({
   onOpenRegister,
   onShowHistory,
   onEdit,
+  loadError,
+  onRetry,
 }) => {
   // copiedNo: 복사 완료 아이콘을 잠시 보여줄 항목의 no
   const [copiedNo, setCopiedNo] = useState<number | null>(null);
@@ -220,12 +225,15 @@ const ItemListDisplay: React.FC<ItemListDisplayProps> = ({
     </div>
   );
 
-  const isEmpty = !isLoading && items.length === 0;
+  // 실패했을 때는 이전 조회의 목록(다른 탭·조건의 결과일 수 있음)을 보여주지 않는다.
+  const hasError = !isLoading && loadError !== null;
+  const isEmpty = !isLoading && !hasError && items.length === 0;
+  const showList = !isEmpty && !hasError;
 
   return (
     <div className="w-full pb-4">
       {/* ── md 이상: 표 ── */}
-      {!isEmpty && (
+      {showList && (
         <Table className="hidden md:table">
           <TableHeader>
             <TableRow className="bg-slate-50 dark:bg-transparent hover:bg-transparent">
@@ -284,7 +292,7 @@ const ItemListDisplay: React.FC<ItemListDisplayProps> = ({
       )}
 
       {/* ── md 미만: 카드 목록 ── */}
-      {!isEmpty && (
+      {showList && (
         <ul className="md:hidden space-y-2">
           {isLoading &&
             Array.from({ length: 4 }).map((_, i) => (
@@ -316,6 +324,19 @@ const ItemListDisplay: React.FC<ItemListDisplayProps> = ({
               );
             })}
         </ul>
+      )}
+
+      {hasError && (
+        <div className="flex flex-col items-center justify-center py-20 px-4 text-center rounded-xl border border-dashed border-slate-200 bg-gradient-to-b from-slate-50 to-transparent dark:border-white/10 dark:from-white/[0.03]">
+          <div className="w-12 h-12 bg-red-50 rounded-2xl flex items-center justify-center mb-4 border border-red-100 dark:bg-red-400/10 dark:border-red-400/20">
+            <TriangleAlert size={20} className="text-red-500 dark:text-red-400" />
+          </div>
+          <p className="text-slate-500 dark:text-slate-400 text-sm font-medium">{loadError}</p>
+          <p className="text-slate-400 dark:text-slate-600 text-xs mt-1.5">서버 연결 상태를 확인한 뒤 다시 시도해주세요.</p>
+          <Button variant="ghost" onClick={onRetry} className="mt-4 bg-blue-50 text-blue-600 hover:bg-blue-100 dark:bg-cyan-400/10 dark:text-cyan-300 dark:hover:bg-cyan-400/20">
+            다시 시도
+          </Button>
+        </div>
       )}
 
       {/* 빈 상태 UI: 로딩 중에는 표시하지 않음.

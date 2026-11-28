@@ -98,6 +98,9 @@ const ItemList: React.FC = () => {
 
   // ── 4. UI 상태 ───────────────────────────────────
   const [isLoading, setIsLoading] = useState(false);
+  // 조회 실패 상태. 토스트는 금방 사라지므로, 실패를 빈 목록·0건처럼 보이지 않게 화면에 남겨 둔다.
+  const [listError, setListError] = useState<string | null>(null);
+  const [statsError, setStatsError] = useState(false);
   // deleteTarget: 삭제 확인 모달에 띄울 대상 항목의 no (null이면 모달 닫힘)
   const [deleteTarget, setDeleteTarget] = useState<number | null>(null);
   // isRegisterOpen: 라이선스 등록 모달 표시 여부
@@ -149,9 +152,10 @@ const ItemList: React.FC = () => {
       const [stats, versions] = await Promise.all([getCategoryStats(), getVersionStats()]);
       setCategoryStats(stats);
       setVersionStats(versions);
+      setStatsError(false);
     } catch (error) {
       console.error("통계 로딩 실패:", error);
-      toast.error("통계를 불러오지 못했습니다. 잠시 후 다시 시도해주세요.");
+      setStatsError(true);
     }
   };
 
@@ -194,10 +198,11 @@ const ItemList: React.FC = () => {
       }
       setItems(response.items);
       setTotalItems(response.total);
+      setListError(null);
     } catch (error) {
       if (isStale()) return;
       console.error("Error fetching items:", error);
-      toast.error("목록을 불러오지 못했습니다. 잠시 후 다시 시도해주세요.");
+      setListError("목록을 불러오지 못했습니다.");
     } finally {
       // 더 최신 요청이 진행 중이면 로딩 표시는 그 요청이 끝낼 때 내린다.
       if (!isStale()) setIsLoading(false);
@@ -411,7 +416,7 @@ const ItemList: React.FC = () => {
       />
 
       {/* 1. 상단 통계 카드 */}
-      <StatCards categoryStats={categoryStats} />
+      <StatCards categoryStats={categoryStats} hasError={statsError} />
       <LowStockAlert versionStats={versionStats} />
 
       {/* 2. 통합 툴바: 카테고리 탭 + 사용 상태 필터 + 검색 + 등록 버튼을 한 줄에 배치
@@ -505,6 +510,8 @@ const ItemList: React.FC = () => {
             onOpenRegister={() => setIsRegisterOpen(true)}
             onShowHistory={(item) => setHistoryTarget(historyTargetOf(item))}
             onEdit={setEditTarget}
+            loadError={listError}
+            onRetry={() => fetchItems(currentPage)}
           />
         </div>
 

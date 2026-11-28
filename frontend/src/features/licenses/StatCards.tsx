@@ -20,11 +20,13 @@ interface StatConfigItem {
 
 interface StatCardsProps {
   categoryStats: CategoryStat[];
+  // 통계 조회 실패. 0으로 보이면 "키가 하나도 없다"로 오해할 수 있어 숫자 대신 "—"를 보여준다.
+  hasError: boolean;
 }
 
 // 상단 통계 카드 3개 (전체 / 사용 중 / 미사용).
 // 호버(또는 터치 기기에서는 클릭)하면 카테고리별 세부 수치가 아래에서 슬라이드 업된다.
-const StatCards: React.FC<StatCardsProps> = ({ categoryStats }) => {
+const StatCards: React.FC<StatCardsProps> = ({ categoryStats, hasError }) => {
   // expandedStat: 탭/클릭으로 펼친 통계 카드의 label (터치 기기는 hover가 없어 클릭 토글 필요)
   const [expandedStat, setExpandedStat] = useState<string | null>(null);
 
@@ -121,9 +123,12 @@ const StatCards: React.FC<StatCardsProps> = ({ categoryStats }) => {
               </span>
             </div>
             <p className={`text-2xl sm:text-4xl font-bold tracking-tight ${stat.color}`}>
-              {stat.mainCount}
+              {hasError ? "—" : stat.mainCount}
             </p>
-            {stat.showBar && (
+            {hasError && (
+              <p className="text-[10px] text-red-500 dark:text-red-400 mt-3">통계를 불러오지 못했습니다</p>
+            )}
+            {stat.showBar && !hasError && (
               <div className="mt-3">
                 <div className="h-1 bg-slate-100 dark:bg-white/10 rounded-full overflow-hidden">
                   <div
@@ -165,7 +170,8 @@ const StatCards: React.FC<StatCardsProps> = ({ categoryStats }) => {
               카테고리별
             </p>
             <div className="space-y-1">
-              {sortedStats.map((cat) => (
+              {hasError && <p className="text-xs text-red-500 dark:text-red-400">통계를 불러오지 못했습니다</p>}
+              {!hasError && sortedStats.map((cat) => (
                 <div
                   key={cat.category}
                   className="flex justify-between items-center text-xs font-medium"
