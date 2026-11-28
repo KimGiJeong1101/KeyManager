@@ -110,6 +110,11 @@ router.post(
     res: Response<FullLicenseKeyRow | ApiErrorBody>,
   ) => {
     const { key, category, version } = req.body;
+    // 문자열이 아닌 값(숫자, null 등)은 아래 .trim()에서 예외가 나는데,
+    // Express 4는 async 핸들러의 예외를 잡지 못해 서버 프로세스가 종료된다. 먼저 400으로 거절한다.
+    if (key !== undefined && typeof key !== "string") {
+      return res.status(400).json({ error: "라이선스 키는 문자열이어야 합니다." });
+    }
     // PUT /items/:no과 동일하게 공백만 입력된 키를 걸러낸다 (예: "   ").
     const trimmedKey = key?.trim();
 
@@ -178,6 +183,11 @@ router.put(
   ) => {
     const { no } = req.params;
     const { key, member, category, version, memo } = req.body;
+    // POST /items와 같은 이유(.trim() 예외로 서버 종료)로 문자열이 아닌 값은 먼저 거절한다.
+    // member/memo를 지울 때는 null이 아니라 빈 문자열을 보낸다.
+    if ([key, member, memo].some((v) => v !== undefined && typeof v !== "string")) {
+      return res.status(400).json({ error: "라이선스 키, 사용자명, 메모는 문자열이어야 합니다." });
+    }
     const trimmedKey = key?.trim();
     // 공백만 입력된 값이 "사용 중"/"메모 있음"으로 보이지 않도록 trim 후 빈 값은 NULL로 저장한다.
     // undefined는 "변경 안 함"으로 구분해 둔다.

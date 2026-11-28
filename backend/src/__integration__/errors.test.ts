@@ -36,4 +36,18 @@ describe("에러 응답", () => {
       expectJsonError(res);
     }
   });
+
+  // 예전에는 .trim()에서 예외가 나 Express 4가 잡지 못하고 서버 프로세스가 종료됐다.
+  it("문자열이어야 하는 값에 다른 타입 → 400 JSON (서버가 죽지 않음)", async () => {
+    for (const req of [
+      api().post("/items").send({ key: 123, category: "Windows", version: "Windows 10 Pro" }),
+      api().put("/items/1").send({ key: "x", member: 123 }),
+      api().put("/items/1").send({ key: "x", memo: null }),
+      api().post("/items/1/purge").send({ confirm: 12345 }),
+    ]) {
+      const res = await req;
+      expect(res.status).toBe(400);
+      expectJsonError(res);
+    }
+  });
 });

@@ -114,7 +114,12 @@ router.post(
     res: Response<ApiErrorBody | undefined>,
   ) => {
     const { no } = req.params;
-    const confirm = req.body?.confirm?.trim().toUpperCase();
+    // 문자열이 아닌 값은 .trim()에서 예외가 나 서버가 종료되므로(Express 4) 먼저 거절한다.
+    const rawConfirm = req.body?.confirm;
+    if (rawConfirm !== undefined && typeof rawConfirm !== "string") {
+      return res.status(400).json({ error: "확인 값은 문자열이어야 합니다." });
+    }
+    const confirm = rawConfirm?.trim().toUpperCase();
 
     if (!isValidNo(no)) {
       return res.status(400).json({ error: "잘못된 요청입니다." });
