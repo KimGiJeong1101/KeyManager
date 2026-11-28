@@ -5,7 +5,7 @@ import pool, { withTransaction } from "../db";
 import { recordHistory } from "../history";
 import { MAX_IMPORT_ROWS } from "../constants";
 import { buildItemsFilter } from "../query-builder";
-import { toCsv } from "../csv";
+import { exportFileDate, toCsv } from "../csv";
 import { validateImportRow } from "../import";
 import { SERVER_ERROR } from "../errors";
 import {
@@ -49,7 +49,7 @@ router.get(
         result.rows.map((r) => [r.no, r.key, r.category, r.version, r.member, r.memo, r.created]),
       );
 
-      const today = new Date().toISOString().slice(0, 10).replace(/-/g, "");
+      const today = exportFileDate(new Date());
       res.setHeader("Content-Type", "text/csv; charset=utf-8");
       res.setHeader("Content-Disposition", `attachment; filename="licenses_${today}.csv"`);
       res.send(csv);
