@@ -30,7 +30,7 @@ describe("POST /items", () => {
     const res = await api()
       .post("/items")
       .send({ key: testKey(1), category: "Windows", version: "Windows 10 Pro" })
-      .expect(400);
+      .expect(409);
     expect(res.body.error).toBe("이미 등록된 라이선스 키입니다.");
   });
 });
@@ -76,6 +76,13 @@ describe("GET /items", () => {
 });
 
 describe("PUT /items/:no", () => {
+  it("다른 행이 쓰는 키로 바꾸면 409", async () => {
+    await createKey(1);
+    const { no } = await createKey(2);
+    const res = await api().put(`/items/${no}`).send({ key: testKey(1) }).expect(409);
+    expect(res.body.error).toBe("이미 등록된 라이선스 키입니다.");
+  });
+
   it("사용자 배정/재배정/해제가 이력으로 남는다 (공백만 입력 = 해제)", async () => {
     const { no, key } = await createKey(1);
     await api().put(`/items/${no}`).send({ key, member: "홍길동" }).expect(200);
@@ -231,7 +238,7 @@ describe("마이그레이션 (initSchema)", () => {
       expect(indexes).toEqual(expect.arrayContaining(["idx_key_trgm", "idx_member_trgm"]));
 
       // 정리 후에도 등록/수정/중복 방지/재등록이 정상 동작
-      await api().post("/items").send({ key: a.key, category: "Windows", version: "Windows 10 Pro" }).expect(400);
+      await api().post("/items").send({ key: a.key, category: "Windows", version: "Windows 10 Pro" }).expect(409);
       await createKey(2);
       await api().put(`/items/${a.no}`).send({ key: a.key, member: "김철수" }).expect(200);
     } finally {

@@ -286,13 +286,13 @@ Response 409: 미리보기와 등록 사이에 같은 키가 다른 곳에서 �
 
 ### `POST /items`
 새 라이선스 키 등록. `category`/`version`은 `src/constants.ts`의 화이트리스트에 있는 값만 허용하며,
-중복 키(삭제되지 않은 행 기준) 입력 시 400 에러를 반환한다.
+중복 키(삭제되지 않은 행 기준) 입력 시 409 에러를 반환한다.
 
 ```json
 Request Body: { "key": "XXXXX-XXXXX-XXXXX-XXXXX-XXXXX", "category": "Windows", "version": "Windows 11 Pro" }
 Response 200: { 등록된 행 }
 Response 400: { "error": "라이선스 키는 XXXXX-XXXXX-XXXXX-XXXXX-XXXXX 형식(...)이어야 합니다." }
-Response 400: { "error": "이미 등록된 라이선스 키입니다." }
+Response 409: { "error": "이미 등록된 라이선스 키입니다." }
 Response 400: { "error": "지원하지 않는 카테고리입니다." }
 Response 400: { "error": "지원하지 않는 버전입니다." }
 ```
@@ -306,6 +306,7 @@ Response 400: { "error": "지원하지 않는 버전입니다." }
 Request Body: { "key": "...", "member": "홍길동", "category": "Windows", "version": "Windows 11 Pro", "memo": "개발팀 PC-07" }
 Response 200: { 수정된 행 }
 Response 400: { "error": "선택한 카테고리에 없는 버전입니다." } / { "error": "메모는 500자 이하로 입력해주세요." }
+Response 409: { "error": "이미 등록된 라이선스 키입니다." }
 ```
 
 - `key`는 필수. `member`/`category`/`version`/`memo`는 **보내지 않으면 기존 값을 유지**한다.
@@ -443,5 +444,5 @@ baseQuery += ` AND (key ILIKE $${idx} OR member ILIKE $${idx})`;
 
 중복 판정은 삭제되지 않은 행(`NOT isdelete`)만 대상으로 한다 (partial unique index 기준).
 즉 **소프트 삭제된 키는 별도 조치 없이 동일한 값으로 다시 등록할 수 있으며**, 이미 등록되어
-있고 삭제되지 않은 키와 같은 값을 입력할 때만 400 에러가 발생한다.
+있고 삭제되지 않은 키와 같은 값을 입력할 때만 409 에러가 발생한다.
 

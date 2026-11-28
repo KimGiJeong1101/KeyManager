@@ -141,7 +141,7 @@ router.post(
         [trimmedKey],
       );
       if (duplicateCheck.rows.length > 0) {
-        return res.status(400).json({ error: "이미 등록된 라이선스 키입니다." });
+        return res.status(409).json({ error: "이미 등록된 라이선스 키입니다." });
       }
 
       const created = await withTransaction(async (client) => {
@@ -158,7 +158,7 @@ router.post(
     } catch (err) {
       // 23505 = unique_violation (중복 체크 통과 후 동시 요청으로 키가 먼저 삽입된 경우)
       if (err instanceof DatabaseError && err.code === "23505") {
-        return res.status(400).json({ error: "이미 등록된 라이선스 키입니다." });
+        return res.status(409).json({ error: "이미 등록된 라이선스 키입니다." });
       }
       console.error("데이터 등록 오류:", err);
       res.status(500).json(SERVER_ERROR);
@@ -273,7 +273,7 @@ router.put(
     } catch (err) {
       // 23505 = unique_violation (다른 행이 이미 같은 key를 사용 중)
       if (err instanceof DatabaseError && err.code === "23505") {
-        return res.status(400).json({ error: "이미 등록된 라이선스 키입니다." });
+        return res.status(409).json({ error: "이미 등록된 라이선스 키입니다." });
       }
       console.error(err);
       res.status(500).json(SERVER_ERROR);
