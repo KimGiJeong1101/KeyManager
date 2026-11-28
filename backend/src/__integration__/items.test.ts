@@ -76,11 +76,15 @@ describe("GET /items", () => {
 });
 
 describe("PUT /items/:no", () => {
-  it("다른 행이 쓰는 키로 바꾸면 409", async () => {
-    await createKey(1);
-    const { no } = await createKey(2);
-    const res = await api().put(`/items/${no}`).send({ key: testKey(1) }).expect(409);
-    expect(res.body.error).toBe("이미 등록된 라이선스 키입니다.");
+  it("키 값은 바꿀 수 없다 (400, 키는 그대로)", async () => {
+    const { no, key } = await createKey(1);
+    const res = await api().put(`/items/${no}`).send({ key: testKey(2), member: "홍길동" }).expect(400);
+    expect(res.body.error).toBe("라이선스 키는 수정할 수 없습니다.");
+
+    // 거절된 요청의 다른 값(member)도 반영되지 않고, 이력도 남지 않는다
+    const list = await api().get("/items").expect(200);
+    expect(list.body.items[0]).toMatchObject({ key, member: null });
+    expect(await historyActions(no)).toEqual(["create"]);
   });
 
   it("사용자 배정/재배정/해제가 이력으로 남는다 (공백만 입력 = 해제)", async () => {

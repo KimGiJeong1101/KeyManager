@@ -169,7 +169,8 @@ router.post(
 // ─────────────────────────────────────────────
 // PUT /items/:no
 // 라이선스 정보 수정 (사용자 / 카테고리·버전 / 메모).
-// - key는 필수. member/category/version/memo는 보내지 않으면 기존 값을 유지한다.
+// - key는 필수지만 바꿀 수 없다. 원래 키와 다르면 400 (키 변경은 형식 검사·이력이 없어 막아 둔다).
+// - member/category/version/memo는 보내지 않으면 기존 값을 유지한다.
 // - member/memo를 빈 문자열(또는 공백만)로 보내면 NULL로 지워진다 (member → 사용자 배정 해제).
 // - category/version은 둘 중 하나라도 바뀌면 "바뀐 뒤의 조합"이 화이트리스트에 있어야 한다.
 // 이력: 사용자가 바뀌면 assign/unassign, 카테고리·버전·메모가 바뀌면 edit(변경 요약 detail 포함).
@@ -216,16 +217,23 @@ router.put(
       const outcome = await withTransaction(async (client) => {
         // FOR UPDATE: 변경 전 값을 읽는 시점과 UPDATE 사이에 다른 요청이 끼어들지 않도록 행을 잠근다.
         const current = await client.query<{
+          key: string;
           member: string | null;
           category: string | null;
           version: string | null;
           memo: string | null;
         }>(
-          "SELECT member, category, version, memo FROM LICENSE_KEYS WHERE no = $1 AND NOT isdelete FOR UPDATE",
+          "SELECT key, member, category, version, memo FROM LICENSE_KEYS WHERE no = $1 AND NOT isdelete FOR UPDATE",
           [no],
         );
         if (current.rows.length === 0) return { kind: "not_found" as const };
         const before = current.rows[0];
+
+        // 화면은 원래 키를 그대로 보낸다. 예전 데이터에 앞뒤 공백이 붙은 키가 있을 수 있어
+        // 양쪽을 trim해서 비교한다 (그런 키도 다른 칸은 고칠 수 있도록).
+        if (trimmedKey !== before.key.trim()) {
+          return { kind: "invalid" as const, error: "라이선스 키는 수정할 수 없습니다." };
+        }
 
         const next = {
           member: normalizedMember === undefined ? before.member : normalizedMember,

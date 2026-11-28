@@ -306,10 +306,11 @@ Response 400: { "error": "지원하지 않는 버전입니다." }
 Request Body: { "key": "...", "member": "홍길동", "category": "Windows", "version": "Windows 11 Pro", "memo": "개발팀 PC-07" }
 Response 200: { 수정된 행 }
 Response 400: { "error": "선택한 카테고리에 없는 버전입니다." } / { "error": "메모는 500자 이하로 입력해주세요." }
-Response 409: { "error": "이미 등록된 라이선스 키입니다." }
+Response 400: { "error": "라이선스 키는 수정할 수 없습니다." }
 ```
 
-- `key`는 필수. `member`/`category`/`version`/`memo`는 **보내지 않으면 기존 값을 유지**한다.
+- `key`는 필수지만 **바꿀 수 없다**. 원래 키를 그대로 보내야 하며, 다르면 400으로 거절한다 (앞뒤 공백은 무시하고 비교).
+- `member`/`category`/`version`/`memo`는 **보내지 않으면 기존 값을 유지**한다.
 - `member`/`memo`를 빈 문자열(또는 공백)로 보내면 `NULL`로 지워진다 (`member` → 사용자 배정 해제).
 - 카테고리/버전은 바뀌는 경우에만, 바뀐 뒤의 조합이 화이트리스트에 있어야 한다.
 - 이력: 사용자가 바뀌면 `assign`/`unassign`, 카테고리·버전·메모가 바뀌면 `edit`(변경 요약 `detail`).
