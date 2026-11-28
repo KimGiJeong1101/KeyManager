@@ -61,6 +61,8 @@ const TrashDialog: React.FC<TrashDialogProps> = ({ open, onClose, onRestored }) 
   // purgeTarget: 완전삭제 확인 모달에 띄울 항목 (null이면 닫힘)
   const [purgeTarget, setPurgeTarget] = useState<DeletedItem | null>(null);
   const [isPurging, setIsPurging] = useState(false);
+  // 완전삭제 실패 문구. 토스트 대신 확인 모달 안에 남기고, 모달을 닫으면 지운다.
+  const [purgeError, setPurgeError] = useState<string | null>(null);
   // historyTarget: 이력 모달에 띄울 대상 (null이면 닫힘)
   const [historyTarget, setHistoryTarget] = useState<HistoryTarget | null>(null);
   // reloadKey: 복구/완전삭제 후 같은 페이지를 다시 불러오기 위한 트리거
@@ -153,13 +155,14 @@ const TrashDialog: React.FC<TrashDialogProps> = ({ open, onClose, onRestored }) 
   const handlePurge = async (confirm: string) => {
     if (!purgeTarget || isPurging) return;
     setIsPurging(true);
+    setPurgeError(null);
     try {
       await purgeItemRequest(purgeTarget.no, confirm);
       toast("라이선스가 완전삭제되었습니다.", { icon: <Trash2 size={18} className="text-red-500" /> });
       setPurgeTarget(null);
       setReloadKey((k) => k + 1);
     } catch (err) {
-      toast.error(getErrorMessage(err, "완전삭제 중 오류가 발생했습니다."));
+      setPurgeError(getErrorMessage(err, "완전삭제 중 오류가 발생했습니다."));
     } finally {
       setIsPurging(false);
     }
@@ -176,7 +179,11 @@ const TrashDialog: React.FC<TrashDialogProps> = ({ open, onClose, onRestored }) 
         item={purgeTarget}
         isPurging={isPurging}
         onConfirm={handlePurge}
-        onCancel={() => setPurgeTarget(null)}
+        onCancel={() => {
+          setPurgeTarget(null);
+          setPurgeError(null);
+        }}
+        error={purgeError}
       />
       <HistoryDialog target={historyTarget} onClose={() => setHistoryTarget(null)} />
       <Dialog open={open} onOpenChange={(next) => !next && onClose()}>

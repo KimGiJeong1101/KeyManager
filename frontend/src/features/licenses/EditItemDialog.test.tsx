@@ -74,4 +74,11 @@ describe("EditItemDialog", () => {
     await user.click(save());
     expect(onSave).toHaveBeenCalledWith(3, expect.objectContaining({ version: "Windows 8.1 Pro", memo: "구형 PC" }));
   });
+
+  it("저장 실패 문구를 모달 안에 보여준다", () => {
+    render(
+      <EditItemDialog item={item} versionOptions={versionOptions} onSave={vi.fn()} onClose={vi.fn()} error="서버 오류가 발생했습니다." />,
+    );
+    expect(screen.getByRole("alert")).toHaveTextContent("서버 오류가 발생했습니다.");
+  });
 });

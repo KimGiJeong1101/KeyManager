@@ -35,6 +35,8 @@ interface RegisterModalProps {
   inputRefs: MutableRefObject<(HTMLInputElement | null)[]>;
   onSubmit: () => void;
   onClose: () => void;
+  // 등록 실패 문구. 토스트는 금방 사라지므로 모달 안에 남겨 두고, 다시 시도할 수 있게 모달은 열어 둔다.
+  error?: string | null;
 }
 
 // 라이선스 등록 폼을 담는 모달.
@@ -54,6 +56,7 @@ const RegisterModal: React.FC<RegisterModalProps> = ({
   inputRefs,
   onSubmit,
   onClose,
+  error = null,
 }) => {
   // 카테고리 선택지를 versionOptions의 키에서 도출한다 (백엔드 화이트리스트와 항상 일치).
   const categoryOptions: SelectOption[] = Object.keys(versionOptions).map((value) => ({
@@ -149,6 +152,12 @@ const RegisterModal: React.FC<RegisterModalProps> = ({
               ))}
             </div>
           </div>
+
+          {error && (
+            <p role="alert" className="text-sm text-red-500 dark:text-red-400">
+              {error}
+            </p>
+          )}
 
           <div className="flex justify-end gap-2 pt-1">
             <Button variant="ghost" onClick={onClose} disabled={isSubmitting}>

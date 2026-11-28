@@ -21,6 +21,8 @@ interface PurgeConfirmDialogProps {
   // confirm: 사용자가 입력한 키 마지막 5자리 (서버에서도 한 번 더 검증한다)
   onConfirm: (confirm: string) => void;
   onCancel: () => void;
+  // 완전삭제 실패 문구 (부모가 넘겨준다). 토스트 대신 모달 안에 남긴다.
+  error?: string | null;
 }
 
 // 완전삭제 확인 모달.
@@ -34,6 +36,7 @@ const PurgeConfirmDialog: React.FC<PurgeConfirmDialogProps> = ({
   isPurging,
   onConfirm,
   onCancel,
+  error = null,
 }) => {
   const [typed, setTyped] = useState("");
 
@@ -119,6 +122,12 @@ const PurgeConfirmDialog: React.FC<PurgeConfirmDialogProps> = ({
             </div>
           </div>
         </div>
+
+        {error && (
+          <p role="alert" className="text-sm text-red-500 dark:text-red-400">
+            {error}
+          </p>
+        )}
 
         <AlertDialogFooter>
           <AlertDialogCancel onClick={onCancel} disabled={isPurging}>

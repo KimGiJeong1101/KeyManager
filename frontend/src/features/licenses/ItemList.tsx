@@ -115,6 +115,9 @@ const ItemList: React.FC = () => {
   const [isTrashOpen, setIsTrashOpen] = useState(false);
   // editTarget: 수정 모달에 띄울 항목 (null이면 닫힘)
   const [editTarget, setEditTarget] = useState<Item | null>(null);
+  // 등록·수정 실패 문구. 토스트 대신 각 모달 안에 남기고, 모달을 닫으면 지운다.
+  const [registerError, setRegisterError] = useState<string | null>(null);
+  const [editError, setEditError] = useState<string | null>(null);
   // isCsvOpen: CSV 내보내기/가져오기 모달 표시 여부
   const [isCsvOpen, setIsCsvOpen] = useState(false);
   // searchResetKey: 값이 바뀌면 SearchComponent가 리마운트되어 내부 검색어 입력이 초기화된다
@@ -247,12 +250,13 @@ const ItemList: React.FC = () => {
 
   const addItems = async () => {
     if (!isKeyComplete || !category || !version) {
-      toast.error("카테고리, 버전 및 25자리 키를 모두 확인해주세요.");
+      setRegisterError("카테고리, 버전 및 25자리 키를 모두 확인해주세요.");
       return;
     }
     // 이미 요청이 진행 중이면 버튼 연타/Enter 반복으로 같은 등록이 두 번 나가지 않도록 막는다.
     if (isSubmitting) return;
     setIsSubmitting(true);
+    setRegisterError(null);
     try {
       await createItem({
         // 5개 칸을 하이픈으로 연결해 "XXXXX-XXXXX-XXXXX-XXXXX-XXXXX" 형식으로 전송
@@ -268,7 +272,7 @@ const ItemList: React.FC = () => {
       fetchCategoryStats();
       toast.success("새로운 라이선스가 등록되었습니다.", { icon: TOAST_ICON.add });
     } catch (error) {
-      toast.error(getErrorMessage(error, "등록 프로세스 중 오류가 발생했습니다."));
+      setRegisterError(getErrorMessage(error, "등록 프로세스 중 오류가 발생했습니다."));
     } finally {
       setIsSubmitting(false);
     }
@@ -300,6 +304,7 @@ const ItemList: React.FC = () => {
   // 성공 시 true, 실패 시 false를 반환해 호출부(EditItemDialog)가
   // 실패한 경우 입력값을 유지한 채 모달을 열어두도록 한다.
   const updateItem = async (no: number, payload: UpdateItemPayload): Promise<boolean> => {
+    setEditError(null);
     try {
       await updateItemRequest(no, payload);
       fetchItems(currentPage);
@@ -307,7 +312,7 @@ const ItemList: React.FC = () => {
       toast.success("라이선스 정보가 수정되었습니다.", { icon: TOAST_ICON.edit });
       return true;
     } catch (error) {
-      toast.error(getErrorMessage(error, "수정 중 오류가 발생했습니다."));
+      setEditError(getErrorMessage(error, "수정 중 오류가 발생했습니다."));
       return false;
     }
   };
@@ -371,7 +376,11 @@ const ItemList: React.FC = () => {
         item={editTarget}
         versionOptions={versionOptions}
         onSave={updateItem}
-        onClose={() => setEditTarget(null)}
+        onClose={() => {
+          setEditTarget(null);
+          setEditError(null);
+        }}
+        error={editError}
       />
       <CsvDialog
         open={isCsvOpen}
@@ -412,7 +421,11 @@ const ItemList: React.FC = () => {
         onKeyPaste={handlePaste}
         inputRefs={inputRefs}
         onSubmit={addItems}
-        onClose={() => setIsRegisterOpen(false)}
+        onClose={() => {
+          setIsRegisterOpen(false);
+          setRegisterError(null);
+        }}
+        error={registerError}
       />
 
       {/* 1. 상단 통계 카드 */}

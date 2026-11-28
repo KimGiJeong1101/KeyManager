@@ -108,6 +108,7 @@ const CsvDialog: React.FC<CsvDialogProps> = ({
   const handleImport = async () => {
     if (!preview || okCount === 0 || isImporting) return;
     setIsImporting(true);
+    setParseError(null);
     try {
       const response = await importItems(preview.rows, false);
       toast.success(
@@ -118,7 +119,8 @@ const CsvDialog: React.FC<CsvDialogProps> = ({
       reset();
       onClose();
     } catch (err) {
-      toast.error(getErrorMessage(err, "등록 중 오류가 발생했습니다. 아무것도 등록되지 않았습니다."));
+      // 미리보기는 그대로 두고, 실패 문구를 파일 오류와 같은 자리에 남긴다 (토스트는 금방 사라짐)
+      setParseError(getErrorMessage(err, "등록 중 오류가 발생했습니다. 아무것도 등록되지 않았습니다."));
     } finally {
       setIsImporting(false);
     }

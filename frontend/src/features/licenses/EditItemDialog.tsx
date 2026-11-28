@@ -25,11 +25,13 @@ interface EditItemDialogProps {
   // 성공 시 true (모달 닫힘), 실패 시 false (입력값 유지한 채 모달 유지)
   onSave: (no: number, payload: UpdateItemPayload) => Promise<boolean>;
   onClose: () => void;
+  // 저장 실패 문구 (부모가 넘겨준다). 토스트 대신 모달 안에 남긴다.
+  error?: string | null;
 }
 
 // 라이선스 정보 수정 모달: 사용자 / 카테고리·버전 / 메모.
 // 키 값은 실물 키 그 자체라 수정 대상이 아니다 (오타는 삭제 후 재등록 — 중복 검증을 다시 거치도록).
-const EditItemDialog: React.FC<EditItemDialogProps> = ({ item, versionOptions, onSave, onClose }) => {
+const EditItemDialog: React.FC<EditItemDialogProps> = ({ item, versionOptions, onSave, onClose, error = null }) => {
   const [member, setMember] = useState("");
   const [category, setCategory] = useState("");
   const [version, setVersion] = useState("");
@@ -182,6 +184,12 @@ const EditItemDialog: React.FC<EditItemDialogProps> = ({ item, versionOptions, o
               className="flex w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground shadow-sm transition-colors placeholder:text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:border-ring disabled:cursor-not-allowed disabled:opacity-50 resize-y"
             />
           </div>
+
+          {error && (
+            <p role="alert" className="text-sm text-red-500 dark:text-red-400">
+              {error}
+            </p>
+          )}
 
           <div className="flex items-center justify-between gap-2 pt-1">
             <p className="text-[10px] text-muted-foreground hidden sm:block">Enter 저장 · 메모 칸은 Ctrl+Enter</p>

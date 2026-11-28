@@ -66,4 +66,9 @@ describe("PurgeConfirmDialog", () => {
     expect(input).toBeDisabled();
     expect(screen.getByRole("button", { name: "삭제 중..." })).toBeDisabled();
   });
+
+  it("완전삭제 실패 문구를 모달 안에 보여준다", () => {
+    setup({ error: "입력한 값이 키의 마지막 5자리와 일치하지 않습니다." });
+    expect(screen.getByRole("alert")).toHaveTextContent("입력한 값이 키의 마지막 5자리와 일치하지 않습니다.");
+  });
 });
