@@ -1,15 +1,8 @@
 <div align="center">
 
-# 🔑 Key Manager
+# Key Manager
 
 **Windows · MS Office · 한컴오피스 라이선스 키를 등록하고,<br/>누가 어떤 키를 쓰고 있는지 웹에서 관리하는 사내 도구**
-
-![React](https://img.shields.io/badge/React_18-20232A?logo=react&logoColor=61DAFB)
-![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
-![Vite](https://img.shields.io/badge/Vite-646CFF?logo=vite&logoColor=white)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS_3-06B6D4?logo=tailwindcss&logoColor=white)
-![Express](https://img.shields.io/badge/Express-000000?logo=express&logoColor=white)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)
 
 <img src="docs/images/main-dark.png" alt="메인 화면 (다크 모드)" width="900" />
 
@@ -25,36 +18,23 @@ Key Manager는 키 등록 → 사용자 배정 → 현황 확인을 한 화면�
 
 ## 주요 기능
 
-| | 기능 | 설명 |
-|---|---|---|
-| 📥 | **등록** | 25자리 키를 5칸으로 나눠 입력 (전체 키 붙여넣기 지원) · CSV 일괄 등록(미리보기로 오류 행 확인 후 등록, 한국어 엑셀 CSV 지원) |
-| 👥 | **배정·수정** | 사용자 배정/해제, 카테고리·버전 수정, 메모(PC명·부서·구매일 등) |
-| 📊 | **현황** | 사용 중 / 미사용 통계, 남은 키가 적은 버전 **재고 부족 경고** |
-| 🔍 | **검색** | 키·사용자·메모 검색 (키는 하이픈 없이 일부만 입력해도 검색), 카테고리·사용 상태 필터 |
-| 🕘 | **이력** | 등록·배정·해제·수정·삭제·복구·완전삭제를 시각과 함께 기록 (감사 로그) |
-| 🗑️ | **안전한 삭제** | 사용 중인 키는 삭제 불가 · 휴지통에서 복구 · 완전삭제는 키 마지막 5자리를 직접 입력해야 실행 |
-| 📤 | **내보내기** | 현재 필터 그대로 CSV로 내보내기 (엑셀에서 바로 열림) |
-| 🌗 | **화면** | 다크 / 라이트 모드, 데스크톱 · 태블릿 · 모바일 반응형 |
+- **등록**: 25자리 키를 5칸으로 나눠 입력 (전체 키 붙여넣기 지원) · CSV 일괄 등록(미리보기로 오류 행 확인 후 등록, 한국어 엑셀 CSV 지원)
+- **배정·수정**: 사용자 배정/해제, 카테고리·버전 수정, 메모(PC명·부서·구매일 등)
+- **현황**: 사용 중 / 미사용 통계, 남은 키가 적은 버전 재고 부족 경고
+- **검색**: 키·사용자·메모 검색 (키는 하이픈 없이 일부만 입력해도 검색), 카테고리·사용 상태 필터
+- **이력**: 등록·배정·해제·수정·삭제·복구·완전삭제를 시각과 함께 기록 (감사 로그)
+- **안전한 삭제**: 사용 중인 키는 삭제 불가 · 휴지통에서 복구 · 완전삭제는 키 마지막 5자리를 직접 입력해야 실행
+- **내보내기**: 현재 필터 그대로 CSV로 내보내기 (엑셀에서 바로 열림)
+- **화면**: 다크 / 라이트 모드, 데스크톱 · 태블릿 · 모바일 반응형
 
 ## 스크린샷
 
-> 스크린샷은 데모용 가짜 데이터로 촬영했습니다.
+> 스크린샷은 데모용 가짜 데이터로 촬영했습니다. 맨 위의 메인 화면(다크 모드)과 아래 두 장입니다.
 
 <table>
   <tr>
-    <td width="72%" align="center"><img src="docs/images/main-light.png" alt="라이트 모드" /><br/><sub>라이트 모드</sub></td>
     <td width="28%" align="center"><img src="docs/images/mobile.png" alt="모바일" /><br/><sub>모바일</sub></td>
-  </tr>
-</table>
-
-<table>
-  <tr>
-    <td width="50%" align="center"><img src="docs/images/edit.png" alt="정보 수정" /><br/><sub>정보 수정 — 사용자 · 버전 · 메모</sub></td>
-    <td width="50%" align="center"><img src="docs/images/history.png" alt="이력" /><br/><sub>키별 이력 타임라인</sub></td>
-  </tr>
-  <tr>
-    <td width="50%" align="center"><img src="docs/images/csv-import.png" alt="CSV 가져오기 미리보기" /><br/><sub>CSV 가져오기 — 등록 전 행별 검증 결과</sub></td>
-    <td width="50%" align="center"><img src="docs/images/purge-confirm.png" alt="완전삭제 확인" /><br/><sub>완전삭제 확인 — 틀린 글자는 빨간색으로 표시</sub></td>
+    <td width="72%" align="center"><img src="docs/images/csv-import.png" alt="CSV 가져오기 미리보기" /><br/><sub>CSV 가져오기 — 등록 전 행별 검증 결과</sub></td>
   </tr>
 </table>
 
@@ -62,7 +42,7 @@ Key Manager는 키 등록 → 사용자 배정 → 현황 확인을 한 화면�
 
 ```mermaid
 flowchart LR
-    U["🧑‍💼 관리자<br/>(브라우저)"]
+    U["관리자<br/>(브라우저)"]
 
     subgraph FE["Frontend · React + Vite"]
         UI["화면 컴포넌트<br/>features/licenses"]
@@ -83,32 +63,7 @@ flowchart LR
     CORE -- "SQL (트랜잭션)" --> DB
 ```
 
-```mermaid
-erDiagram
-    LICENSE_KEYS ||--o{ LICENSE_KEY_HISTORY : "변경 이력"
-    LICENSE_KEYS {
-        int no PK
-        varchar key "XXXXX-XXXXX-XXXXX-XXXXX-XXXXX"
-        varchar member "배정된 사용자 (NULL = 미사용)"
-        varchar category "Windows / MS_Office / Hancom"
-        varchar version
-        varchar memo
-        boolean isdelete "휴지통 여부 (소프트 삭제)"
-        timestamptz created_at
-        timestamptz deleted_at
-    }
-    LICENSE_KEY_HISTORY {
-        int id PK
-        int license_no FK "완전삭제되면 NULL"
-        int original_no "키 번호 사본 (완전삭제 후에도 유지)"
-        varchar key_snapshot "기록 시점의 키 값"
-        varchar action "create / assign / unassign / edit / delete / restore / purge"
-        varchar member_before
-        varchar member_after
-        varchar detail
-        timestamptz created_at
-    }
-```
+DB 테이블 구조(키 테이블, 이력 테이블)는 [backend/README.md의 DB 스키마](backend/README.md#db-스키마)에 있습니다.
 
 **설계 포인트**
 
@@ -122,7 +77,7 @@ erDiagram
 
 | 구분 | 사용 기술 |
 |---|---|
-| **Frontend** | React 18, TypeScript, Vite, Tailwind CSS 3, Radix UI (shadcn/ui 스타일), Axios, lucide-react, sonner |
+| **Frontend** | React 18, TypeScript, Vite 8, Tailwind CSS 3, Radix UI (shadcn/ui 스타일), Axios, lucide-react, sonner |
 | **Backend** | Node.js, Express 4, TypeScript, node-postgres (pg) |
 | **Database** | PostgreSQL |
 | **Test** | Jest + supertest (백엔드 단위·API 통합), Vitest + Testing Library (프론트엔드) |
@@ -138,7 +93,7 @@ cp .env.example .env        # DB 접속 정보(DB_PASSWORD 등) 입력
 npm install
 npm run dev                 # 첫 실행 시 테이블이 자동으로 만들어집니다
 
-# 2. 프론트엔드 — http://localhost:3000
+# 2. 프론트엔드 — http://localhost:3000 (새 터미널에서, 저장소 맨 위 폴더 기준)
 cd frontend
 npm install
 npm run dev
@@ -153,7 +108,7 @@ cd backend
 npm test                    # 단위 테스트
 npm run test:integration    # API 통합 테스트 — 별도 테스트 DB(<DB_NAME>_test)를 자동으로 만들어 사용, 실제 데이터는 건드리지 않음
 
-cd frontend
+cd ../frontend
 npm test                    # 단위 · 컴포넌트 테스트
 ```
 
@@ -174,6 +129,23 @@ npm test                    # 단위 · 컴포넌트 테스트
 │       └── lib/                화면과 분리된 로직 (CSV 파싱, 키 입력, 재고 판단 등)
 └── docs/images/             README 스크린샷
 ```
+
+## 어려웠던 점과 해결
+
+- **완전삭제하면 이력까지 사라지는 문제**: 이력 테이블이 키 테이블을 외래키로 물고 있어, 키를 지우려면 이력도 지워야 했습니다. 외래키를 `ON DELETE SET NULL`로 바꾸고 이력에 키 값 사본(`key_snapshot`)을 남겨, 키를 완전삭제해도 이력은 그대로 보존되게 했습니다.
+- **엑셀에서 저장한 CSV의 한글 깨짐**: 한국어 윈도우 엑셀의 기본 CSV는 UTF-8이 아니라 CP949로 저장됩니다. 먼저 UTF-8로 엄격하게 읽어 보고, 실패하면 EUC-KR로 다시 읽도록 했습니다.
+- **코드에 없는 트리거가 실제 DB에 있던 문제**: 안 쓰는 줄 알았던 컬럼을 지우려다, 예전에 DB에 직접 만든 트리거가 그 컬럼을 채우고 있는 것을 발견했습니다. 그대로 지웠다면 모든 등록·수정이 실패했을 것이라, 스키마를 바꾸기 전에는 실제 DB의 트리거·인덱스를 확인하는 것을 원칙으로 정했습니다.
+
+자세한 과정은 [project-overview.md](project-overview.md)의 트러블슈팅에 있습니다.
+
+## 알려진 한계와 남은 일
+
+- **인증 없음**: 사내망 전용으로 쓰기 위해 일부러 로그인을 두지 않았습니다. 외부에 공개하는 용도로는 맞지 않습니다.
+- **여러 명이 동시에 수정하면 덮어쓰기**: 수정 창을 연 사이 다른 사람이 같은 키를 고치면, 저장할 때 그 변경이 예전 값으로 돌아갈 수 있습니다.
+- **이력에 바꾼 사람이 남지 않음**: 무엇이 언제 바뀌었는지는 남지만, 누가 바꿨는지는 남지 않습니다.
+- **다른 PC에서 화면을 열 때 API 주소 설정 필요**: `REACT_APP_API_URL`이 없으면 `http://localhost:5000`을 쓰므로, 서버가 아닌 PC에서 화면을 열면 요청이 실패합니다.
+
+지금은 한 사람이 서버 PC에서만 쓰고 있어 위 항목들은 보류해 두었습니다. 처리 계획과 보류한 이유는 [docs/audit-todo.md](docs/audit-todo.md)에 있습니다.
 
 ## 문서
 
