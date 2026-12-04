@@ -33,8 +33,8 @@ Key Manager는 키 등록 → 사용자 배정 → 현황 확인을 한 화면�
 
 <table>
   <tr>
-    <td width="28%" align="center"><img src="docs/images/mobile.png" alt="모바일" /><br/><sub>모바일</sub></td>
-    <td width="72%" align="center"><img src="docs/images/csv-import.png" alt="CSV 가져오기 미리보기" /><br/><sub>CSV 가져오기 — 등록 전 행별 검증 결과</sub></td>
+    <td width="50%" align="center"><img src="docs/images/history.png" alt="이력" /><br/><sub>키별 이력 타임라인</sub></td>
+    <td width="50%" align="center"><img src="docs/images/csv-import.png" alt="CSV 가져오기 미리보기" /><br/><sub>CSV 가져오기 — 등록 전 행별 검증 결과</sub></td>
   </tr>
 </table>
 
